@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// |--------------------------------------------------------------------------
+/// | USER
+/// |--------------------------------------------------------------------------
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  name          String?
+  createdAt     DateTime       @default(now())
+  roles         UserRole[]     @default([CUSTOMER])
+  ledger        Ledger[]
+  orders        Order[]
+  reviews       Review[]
+  events        UserEvent[]
+  rankings      UserRanking[]
+  vendorProfile VendorProfile?
+}
+
+/// |--------------------------------------------------------------------------
+/// | USER RANKING
+/// |--------------------------------------------------------------------------
+model UserRanking {
+  id        String   @id @default(uuid())
+  userId    String
+  role      UserRole
+  points    Int      @default(0)
+  rank      String   @default("BRONZE_1")
+  season    String   @default("BETA")
+  boost     Float    @default(1.0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, role])
+}
+
+/// |--------------------------------------------------------------------------
+/// | VENDOR PROFILE
+/// |--------------------------------------------------------------------------
+model VendorProfile {
+  id        String    @id @default(uuid())
+  userId    String    @unique
+  storeName String
+  createdAt DateTime  @default(now())
+  orders    Order[]
+  products  Product[]
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | PRODUCT
+/// |--------------------------------------------------------------------------
+model Product {
+  id              String        @id @default(uuid())
+  name            String
+  description     String
+  price           Float
+  stock           Int
+  category        String
+  isFeatured      Boolean       @default(false)
+  isHero          Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  vendorProfileId String
+  flashSales      FlashSale[]
+  orderItems      OrderItem[]
+  vendorProfile   VendorProfile @relation(fields: [vendorProfileId], references: [id])
+  reviews         Review[]
+  userEvents      UserEvent[]
+}
+
+/// |--------------------------------------------------------------------------
+/// | FLASH SALE
+/// |--------------------------------------------------------------------------
+model FlashSale {
+  id            String   @id @default(uuid())
+  productId     String
+  discount      Float
+  originalPrice Float
+  startAt       DateTime
+  endAt         DateTime
+  approved      Boolean  @default(false)
+  analyzed      Boolean  @default(false)
+  score         Float?
+  createdAt     DateTime @default(now())
+  product       Product  @relation(fields: [productId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | REVIEW
+/// |--------------------------------------------------------------------------
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String?
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | ORDER
+/// |--------------------------------------------------------------------------
+model Order {
+  id              String        @id @default(uuid())
+  userId          String
+  vendorProfileId String
+  total           Float
+  status          OrderStatus
+  createdAt       DateTime      @default(now())
+  user            User          @relation(fields: [userId], references: [id])
+  vendorProfile   VendorProfile @relation(fields: [vendorProfileId], references: [id])
+  items           OrderItem[]
+  returns         Return[]
+}
+
+/// |--------------------------------------------------------------------------
+/// | ORDER ITEM
+/// |--------------------------------------------------------------------------
+model OrderItem {
+  id        String  @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | RETURN
+/// |--------------------------------------------------------------------------
+model Return {
+  id        String   @id @default(uuid())
+  orderId   String
+  reason    String
+  status    String
+  createdAt DateTime @default(now())
+  order     Order    @relation(fields: [orderId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | LEDGER
+/// |--------------------------------------------------------------------------
+model Ledger {
+  id        String   @id @default(uuid())
+  userId    String
+  points    Int
+  reason    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | EVENTS
+/// |--------------------------------------------------------------------------
+model UserEvent {
+  id        String    @id @default(uuid())
+  userId    String
+  productId String?
+  type      EventType
+  duration  Int?
+  metadata  Json?
+  createdAt DateTime  @default(now())
+  product   Product?  @relation(fields: [productId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | RULES
+/// |--------------------------------------------------------------------------
+model Rule {
+  id        String   @id @default(uuid())
+  name      String
+  type      String
+  action    String
+  points    Int
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+/// |--------------------------------------------------------------------------
+/// | USER ROLE (SIMPLIFICADO E FUNCIONAL)
+/// |--------------------------------------------------------------------------
+enum UserRole {
+  CUSTOMER
+  VENDOR
+  ADMIN
+}
+
+/// |--------------------------------------------------------------------------
+/// | ENUMS
+/// |--------------------------------------------------------------------------
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum EventType {
+  VIEW_START
+  VIEW_END
+  SEARCH
+  ADD_TO_CART
+  PURCHASE
+  REVIEW
+  FAVORITE
+}
