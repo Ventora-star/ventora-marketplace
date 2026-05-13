@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 
-// ✅ Prisma simples (correto)
+// ✅ Prisma simples
 import prisma from "./lib/prisma.js";
 
 import eventService from "./services/event.service.js";
@@ -17,6 +17,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+/*
+|--------------------------------------------------------------------------
+| HOME
+|--------------------------------------------------------------------------
+*/
 app.get("/", (req, res) => {
   res.send("🔥 Ventora API rodando");
 });
@@ -28,6 +33,7 @@ app.get("/", (req, res) => {
 */
 app.post("/users", async (req, res) => {
   try {
+
     const user = await prisma.user.create({
       data: {
         email: req.body.email,
@@ -36,7 +42,9 @@ app.post("/users", async (req, res) => {
     });
 
     res.json(user);
+
   } catch (error) {
+
     console.error("ERRO CREATE USER:", error);
 
     res.status(500).json({
@@ -44,6 +52,7 @@ app.post("/users", async (req, res) => {
       code: error.code,
       meta: error.meta
     });
+
   }
 });
 
@@ -54,9 +63,13 @@ app.post("/users", async (req, res) => {
 */
 app.get("/users", async (req, res) => {
   try {
+
     const users = await prisma.user.findMany();
+
     res.json(users);
+
   } catch (error) {
+
     console.error("ERRO GET USERS:", error);
 
     res.status(500).json({
@@ -64,5 +77,223 @@ app.get("/users", async (req, res) => {
       code: error.code,
       meta: error.meta
     });
+
   }
+});
+
+/*
+|--------------------------------------------------------------------------
+| VIRAR VENDEDOR
+|--------------------------------------------------------------------------
+*/
+app.post("/vendor-profile", async (req, res) => {
+  try {
+
+    const { userId, storeName } = req.body;
+
+    const profile = await prisma.vendorProfile.create({
+      data: {
+        userId,
+        storeName
+      }
+    });
+
+    res.json(profile);
+
+  } catch (error) {
+
+    console.error("ERRO VENDOR PROFILE:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| RULES
+|--------------------------------------------------------------------------
+*/
+app.post("/rules", async (req, res) => {
+  try {
+
+    const rule = await ruleService.createRule(req.body);
+
+    res.json(rule);
+
+  } catch (error) {
+
+    console.error("ERRO CREATE RULE:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+app.get("/rules", async (req, res) => {
+  try {
+
+    const rules = await ruleService.getRules();
+
+    res.json(rules);
+
+  } catch (error) {
+
+    console.error("ERRO GET RULES:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| EVENTS
+|--------------------------------------------------------------------------
+*/
+app.post("/events", async (req, res) => {
+  try {
+
+    const event = await eventService.createEvent(req.body);
+
+    res.json(event);
+
+  } catch (error) {
+
+    console.error("ERRO CREATE EVENT:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| LEDGER
+|--------------------------------------------------------------------------
+*/
+app.get("/ledger/:userId", async (req, res) => {
+  try {
+
+    const ledger = await eventService.getUserLedger(
+      req.params.userId
+    );
+
+    res.json(ledger);
+
+  } catch (error) {
+
+    console.error("ERRO LEDGER:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| USER RANKING
+|--------------------------------------------------------------------------
+*/
+app.get("/ranking/:userId", async (req, res) => {
+  try {
+
+    const { userId } = req.params;
+
+    const points = await getUserPoints(userId);
+    const rank = getUserRank(points);
+
+    res.json({
+      userId,
+      points,
+      rank
+    });
+
+  } catch (error) {
+
+    console.error("ERRO RANKING:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| PRODUCTS
+|--------------------------------------------------------------------------
+*/
+app.post("/products", async (req, res) => {
+  try {
+
+    const product = await createProduct(req.body);
+
+    res.json(product);
+
+  } catch (error) {
+
+    console.error("ERRO CREATE PRODUCT:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+app.get("/products", async (req, res) => {
+  try {
+
+    const products = await getAllProducts();
+
+    res.json(products);
+
+  } catch (error) {
+
+    console.error("ERRO GET PRODUCTS:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| START SERVER
+|--------------------------------------------------------------------------
+*/
+const PORT = 3000;
+
+app.listen(PORT, () => {
+  console.log(`🔥 Servidor rodando em http://localhost:${PORT}`);
 });
