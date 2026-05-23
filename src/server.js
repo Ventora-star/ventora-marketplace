@@ -8,9 +8,14 @@ import prisma from "./lib/prisma.js";
 import eventService from "./services/event.service.js";
 import ruleService from "./services/rule.service.js";
 import { createProduct, getAllProducts } from "./services/product.service.js";
+import { getUserBadges } from "./services/badge.service.js";
 
 // 🔥 RANKING
-import { getUserPoints, getUserRank } from "./services/points.service.js";
+import {
+  getUserPoints,
+  getUserRank,
+  getUserRankingData
+} from "./services/points.service.js";
 
 const app = express();
 
@@ -218,16 +223,11 @@ app.get("/ledger/:userId", async (req, res) => {
 app.get("/ranking/:userId", async (req, res) => {
   try {
 
-    const { userId } = req.params;
+    const ranking = await getUserRankingData(
+      req.params.userId
+    );
 
-    const points = await getUserPoints(userId);
-    const rank = getUserRank(points);
-
-    res.json({
-      userId,
-      points,
-      rank
-    });
+    res.json(ranking);
 
   } catch (error) {
 
@@ -240,6 +240,35 @@ app.get("/ranking/:userId", async (req, res) => {
     });
 
   }
+});
+
+/*
+|--------------------------------------------------------------------------
+| BADGES
+|--------------------------------------------------------------------------
+*/
+app.get("/badges/:userId", async (req, res) => {
+
+  try {
+
+    const badges = await getUserBadges(
+      req.params.userId
+    );
+
+    res.json(badges);
+
+  } catch (error) {
+
+    console.error("ERRO GET BADGES:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+
 });
 
 /*
@@ -285,6 +314,51 @@ app.get("/products", async (req, res) => {
     });
 
   }
+});
+
+/*
+|--------------------------------------------------------------------------
+| LEADERBOARD
+|--------------------------------------------------------------------------
+*/
+app.get("/leaderboard", async (req, res) => {
+
+  try {
+
+    const leaderboard = await prisma.userRanking.findMany({
+
+      orderBy: {
+        points: "desc"
+      },
+
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true
+          }
+        }
+      },
+
+      take: 100
+
+    });
+
+    res.json(leaderboard);
+
+  } catch (error) {
+
+    console.error("ERRO LEADERBOARD:", error);
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+
 });
 
 /*

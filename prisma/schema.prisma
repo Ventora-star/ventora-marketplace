@@ -16,11 +16,14 @@ model User {
   name          String?
   createdAt     DateTime       @default(now())
   roles         UserRole[]     @default([CUSTOMER])
+
   ledger        Ledger[]
   orders        Order[]
   reviews       Review[]
   events        UserEvent[]
   rankings      UserRanking[]
+  badges        Badge[]
+
   vendorProfile VendorProfile?
 }
 
@@ -37,7 +40,8 @@ model UserRanking {
   boost     Float    @default(1.0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id])
+
+  user User @relation(fields: [userId], references: [id])
 
   @@unique([userId, role])
 }
@@ -50,9 +54,11 @@ model VendorProfile {
   userId    String    @unique
   storeName String
   createdAt DateTime  @default(now())
-  orders    Order[]
-  products  Product[]
-  user      User      @relation(fields: [userId], references: [id])
+
+  orders   Order[]
+  products Product[]
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -69,11 +75,13 @@ model Product {
   isHero          Boolean       @default(false)
   createdAt       DateTime      @default(now())
   vendorProfileId String
-  flashSales      FlashSale[]
-  orderItems      OrderItem[]
-  vendorProfile   VendorProfile @relation(fields: [vendorProfileId], references: [id])
-  reviews         Review[]
-  userEvents      UserEvent[]
+
+  flashSales    FlashSale[]
+  orderItems    OrderItem[]
+  reviews       Review[]
+  userEvents    UserEvent[]
+
+  vendorProfile VendorProfile @relation(fields: [vendorProfileId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -90,7 +98,8 @@ model FlashSale {
   analyzed      Boolean  @default(false)
   score         Float?
   createdAt     DateTime @default(now())
-  product       Product  @relation(fields: [productId], references: [id])
+
+  product Product @relation(fields: [productId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -103,8 +112,9 @@ model Review {
   userId    String
   productId String
   createdAt DateTime @default(now())
-  product   Product  @relation(fields: [productId], references: [id])
-  user      User     @relation(fields: [userId], references: [id])
+
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -117,10 +127,12 @@ model Order {
   total           Float
   status          OrderStatus
   createdAt       DateTime      @default(now())
-  user            User          @relation(fields: [userId], references: [id])
-  vendorProfile   VendorProfile @relation(fields: [vendorProfileId], references: [id])
-  items           OrderItem[]
-  returns         Return[]
+
+  user          User          @relation(fields: [userId], references: [id])
+  vendorProfile VendorProfile @relation(fields: [vendorProfileId], references: [id])
+
+  items   OrderItem[]
+  returns Return[]
 }
 
 /// |--------------------------------------------------------------------------
@@ -132,8 +144,9 @@ model OrderItem {
   productId String
   quantity  Int
   price     Float
-  order     Order   @relation(fields: [orderId], references: [id])
-  product   Product @relation(fields: [productId], references: [id])
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -145,7 +158,8 @@ model Return {
   reason    String
   status    String
   createdAt DateTime @default(now())
-  order     Order    @relation(fields: [orderId], references: [id])
+
+  order Order @relation(fields: [orderId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -157,7 +171,8 @@ model Ledger {
   points    Int
   reason    String
   createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id])
+
+  user User @relation(fields: [userId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -171,8 +186,9 @@ model UserEvent {
   duration  Int?
   metadata  Json?
   createdAt DateTime  @default(now())
-  product   Product?  @relation(fields: [productId], references: [id])
-  user      User      @relation(fields: [userId], references: [id])
+
+  product Product? @relation(fields: [productId], references: [id])
+  user    User     @relation(fields: [userId], references: [id])
 }
 
 /// |--------------------------------------------------------------------------
@@ -189,7 +205,22 @@ model Rule {
 }
 
 /// |--------------------------------------------------------------------------
-/// | USER ROLE (SIMPLIFICADO E FUNCIONAL)
+/// | BADGES
+/// |--------------------------------------------------------------------------
+model Badge {
+  id          String   @id @default(uuid())
+  userId      String
+  code        String
+  name        String
+  description String?
+  rarity      String
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+/// |--------------------------------------------------------------------------
+/// | USER ROLE
 /// |--------------------------------------------------------------------------
 enum UserRole {
   CUSTOMER

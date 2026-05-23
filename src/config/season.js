@@ -1,0 +1,1 @@
+export const CURRENT_SEASON = "BETA_SEASON_1";

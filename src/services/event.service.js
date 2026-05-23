@@ -2,6 +2,8 @@ import prisma from "../lib/prisma.js";
 
 import { processEvent } from "./gamification.engine.js";
 import { getUserPoints } from "./points.service.js";
+import { CURRENT_SEASON } from "../config/season.js";
+import { createBadge } from "./badge.service.js";
 
 const eventService = {
 
@@ -11,6 +13,31 @@ const eventService = {
   |--------------------------------------------------------------------------
   */
   async createEvent(data) {
+
+    // 🔥 ANTI-SPAM PURCHASE
+if (data.type === "PURCHASE") {
+
+  const recentPurchase = await prisma.userEvent.findFirst({
+
+    where: {
+      userId: data.userId,
+      type: "PURCHASE",
+      createdAt: {
+        gte: new Date(Date.now() - 60 * 1000)
+      }
+    }
+
+  });
+
+  if (recentPurchase) {
+
+    throw new Error(
+      "PURCHASE cooldown ativo. Aguarde 1 minuto."
+    );
+
+  }
+
+}
 
     // 🔥 1. cria evento
     const event = await prisma.userEvent.create({
@@ -41,6 +68,7 @@ const eventService = {
       if (rule.action === "REMOVE_POINTS") {
         totalPointsToAdd -= Math.abs(rule.points);
       }
+
     }
 
     // 🔥 4. pega pontos atuais
@@ -50,11 +78,12 @@ const eventService = {
     const result = processEvent({
       currentPoints,
       pointsToAdd: totalPointsToAdd,
-      role: "customer" // depois automatizamos
+      role: "customer"
     });
 
     // 🔥 6. salva pontos no ledger
     if (totalPointsToAdd !== 0) {
+
       await prisma.ledger.create({
         data: {
           userId: data.userId,
@@ -62,12 +91,57 @@ const eventService = {
           reason: `EVENT_${data.type}`
         }
       });
+
     }
 
-    // 🔥 7. salvar recompensas (simples por enquanto)
+    // 🔥 6.1 salva ranking persistente
+    await prisma.userRanking.upsert({
+
+      where: {
+        userId_role: {
+          userId: data.userId,
+          role: "CUSTOMER"
+        }
+      },
+
+      update: {
+  points: result.newPoints,
+  rank: result.to,
+  season: CURRENT_SEASON
+},
+
+      create: {
+  userId: data.userId,
+  role: "CUSTOMER",
+  points: result.newPoints,
+  rank: result.to,
+  season: CURRENT_SEASON
+}
+
+    });
+
+    /*
+|--------------------------------------------------------------------------
+| BADGE: PRIMEIRA COMPRA
+|--------------------------------------------------------------------------
+*/
+if (data.type === "PURCHASE") {
+
+  await createBadge({
+    userId: data.userId,
+    code: "BETA_PIONEIRO",
+    name: "Beta Pioneiro",
+    description: "Participou das primeiras temporadas da Ventora.",
+    rarity: "RARO"
+  });
+
+}
+
+    // 🔥 7. salvar recompensas
     if (result.rankUp && result.rewards.length > 0) {
 
       for (const reward of result.rewards) {
+
         await prisma.ledger.create({
           data: {
             userId: data.userId,
@@ -75,6 +149,7 @@ const eventService = {
             reason: `REWARD_${reward}`
           }
         });
+
       }
 
     }
@@ -83,6 +158,7 @@ const eventService = {
       event,
       gamification: result
     };
+
   },
 
   /*
@@ -91,12 +167,17 @@ const eventService = {
   |--------------------------------------------------------------------------
   */
   async getUserLedger(userId) {
+
     return await prisma.ledger.findMany({
-      where: { userId },
+      where: {
+        userId
+      },
+
       orderBy: {
         createdAt: "desc"
       }
     });
+
   }
 
 };
