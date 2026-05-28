@@ -3,7 +3,10 @@ import prisma from "../lib/prisma.js";
 import { processEvent } from "./gamification.engine.js";
 import { getUserPoints } from "./points.service.js";
 import { CURRENT_SEASON } from "../config/season.js";
-import { createBadge } from "./badge.service.js";
+import {
+  createBadge,
+  createRankBadge
+} from "./badge.service.js";
 
 const eventService = {
 
@@ -122,18 +125,48 @@ if (data.type === "PURCHASE") {
 
     /*
 |--------------------------------------------------------------------------
-| BADGE: PRIMEIRA COMPRA
+| BADGES
 |--------------------------------------------------------------------------
 */
 if (data.type === "PURCHASE") {
 
-  await createBadge({
-    userId: data.userId,
-    code: "BETA_PIONEIRO",
-    name: "Beta Pioneiro",
-    description: "Participou das primeiras temporadas da Ventora.",
-    rarity: "RARO"
-  });
+  try {
+
+    await createBadge({
+      userId: data.userId,
+      code: "BETA_PIONEIRO",
+      name: "Beta Pioneiro",
+      description: "Participou das primeiras temporadas da Ventora.",
+      rarity: "RARO"
+    });
+
+  } catch (error) {
+
+    console.log("Badge já existe.");
+
+  }
+
+}
+
+/*
+|--------------------------------------------------------------------------
+| BADGE POR RANK
+|--------------------------------------------------------------------------
+*/
+if (result.rankUp) {
+
+  try {
+
+    await createRankBadge({
+      userId: data.userId,
+      rank: result.to
+    });
+
+  } catch (error) {
+
+    console.log("Badge de rank já existe.");
+
+  }
 
 }
 

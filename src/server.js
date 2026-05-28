@@ -2,20 +2,27 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 
-// ✅ Prisma simples
+// ✅ Prisma
 import prisma from "./lib/prisma.js";
 
+// ✅ Services
 import eventService from "./services/event.service.js";
 import ruleService from "./services/rule.service.js";
-import { createProduct, getAllProducts } from "./services/product.service.js";
-import { getUserBadges } from "./services/badge.service.js";
+import leaderboardService from "./services/leaderboard.service.js";
+import seasonService from "./services/season.service.js";
 
-// 🔥 RANKING
 import {
-  getUserPoints,
-  getUserRank,
+  createProduct,
+  getAllProducts
+} from "./services/product.service.js";
+
+import {
   getUserRankingData
 } from "./services/points.service.js";
+
+import {
+  getUserBadges
+} from "./services/badge.service.js";
 
 const app = express();
 
@@ -37,6 +44,7 @@ app.get("/", (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.post("/users", async (req, res) => {
+
   try {
 
     const user = await prisma.user.create({
@@ -59,6 +67,7 @@ app.post("/users", async (req, res) => {
     });
 
   }
+
 });
 
 /*
@@ -67,6 +76,7 @@ app.post("/users", async (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.get("/users", async (req, res) => {
+
   try {
 
     const users = await prisma.user.findMany();
@@ -84,6 +94,7 @@ app.get("/users", async (req, res) => {
     });
 
   }
+
 });
 
 /*
@@ -92,6 +103,7 @@ app.get("/users", async (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.post("/vendor-profile", async (req, res) => {
+
   try {
 
     const { userId, storeName } = req.body;
@@ -116,6 +128,7 @@ app.post("/vendor-profile", async (req, res) => {
     });
 
   }
+
 });
 
 /*
@@ -124,6 +137,7 @@ app.post("/vendor-profile", async (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.post("/rules", async (req, res) => {
+
   try {
 
     const rule = await ruleService.createRule(req.body);
@@ -141,9 +155,11 @@ app.post("/rules", async (req, res) => {
     });
 
   }
+
 });
 
 app.get("/rules", async (req, res) => {
+
   try {
 
     const rules = await ruleService.getRules();
@@ -161,6 +177,7 @@ app.get("/rules", async (req, res) => {
     });
 
   }
+
 });
 
 /*
@@ -169,6 +186,7 @@ app.get("/rules", async (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.post("/events", async (req, res) => {
+
   try {
 
     const event = await eventService.createEvent(req.body);
@@ -186,6 +204,7 @@ app.post("/events", async (req, res) => {
     });
 
   }
+
 });
 
 /*
@@ -194,6 +213,7 @@ app.post("/events", async (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.get("/ledger/:userId", async (req, res) => {
+
   try {
 
     const ledger = await eventService.getUserLedger(
@@ -213,6 +233,7 @@ app.get("/ledger/:userId", async (req, res) => {
     });
 
   }
+
 });
 
 /*
@@ -221,6 +242,7 @@ app.get("/ledger/:userId", async (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.get("/ranking/:userId", async (req, res) => {
+
   try {
 
     const ranking = await getUserRankingData(
@@ -240,6 +262,7 @@ app.get("/ranking/:userId", async (req, res) => {
     });
 
   }
+
 });
 
 /*
@@ -277,6 +300,7 @@ app.get("/badges/:userId", async (req, res) => {
 |--------------------------------------------------------------------------
 */
 app.post("/products", async (req, res) => {
+
   try {
 
     const product = await createProduct(req.body);
@@ -294,9 +318,11 @@ app.post("/products", async (req, res) => {
     });
 
   }
+
 });
 
 app.get("/products", async (req, res) => {
+
   try {
 
     const products = await getAllProducts();
@@ -314,36 +340,20 @@ app.get("/products", async (req, res) => {
     });
 
   }
+
 });
 
 /*
 |--------------------------------------------------------------------------
-| LEADERBOARD
+| LEADERBOARD GLOBAL
 |--------------------------------------------------------------------------
 */
 app.get("/leaderboard", async (req, res) => {
 
   try {
 
-    const leaderboard = await prisma.userRanking.findMany({
-
-      orderBy: {
-        points: "desc"
-      },
-
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true
-          }
-        }
-      },
-
-      take: 100
-
-    });
+    const leaderboard =
+      await leaderboardService.getLeaderboard();
 
     res.json(leaderboard);
 
@@ -363,11 +373,44 @@ app.get("/leaderboard", async (req, res) => {
 
 /*
 |--------------------------------------------------------------------------
+| FINALIZAR TEMPORADA
+|--------------------------------------------------------------------------
+*/
+app.post("/season/finish", async (req, res) => {
+
+  try {
+
+    const result =
+      await seasonService.finishSeason();
+
+    res.json(result);
+
+  } catch (error) {
+
+    console.error(
+      "ERRO FINISH SEASON:",
+      error
+    );
+
+    res.status(500).json({
+      message: error.message,
+      code: error.code,
+      meta: error.meta
+    });
+
+  }
+
+});
+
+/*
+|--------------------------------------------------------------------------
 | START SERVER
 |--------------------------------------------------------------------------
 */
 const PORT = 3000;
 
 app.listen(PORT, () => {
-  console.log(`🔥 Servidor rodando em http://localhost:${PORT}`);
+  console.log(
+    `🔥 Servidor rodando em http://localhost:${PORT}`
+  );
 });
