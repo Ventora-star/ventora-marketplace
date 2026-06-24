@@ -10,6 +10,10 @@ import eventService from "./services/event.service.js";
 import ruleService from "./services/rule.service.js";
 import leaderboardService from "./services/leaderboard.service.js";
 import seasonService from "./services/season.service.js";
+import recommendationService
+from "./services/recommendation.service.js";
+import recommendationController
+from "./services/recommendation.controller.js";
 
 import {
   createProduct,
@@ -24,10 +28,15 @@ import {
   getUserBadges
 } from "./services/badge.service.js";
 
+import productRoutes
+from "./routes/product.routes.js";
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use(productRoutes);
 
 /*
 |--------------------------------------------------------------------------
@@ -342,6 +351,53 @@ app.get("/products", async (req, res) => {
   }
 
 });
+
+/*
+|--------------------------------------------------------------------------
+| RECOMMENDATIONS
+|--------------------------------------------------------------------------
+*/
+app.get(
+  "/recommendations/:userId",
+
+  recommendationController
+    .getRecommendations
+);
+
+/*
+|--------------------------------------------------------------------------
+| RECOMENDAÇÕES VENTORA
+|--------------------------------------------------------------------------
+*/
+app.get(
+  "/recommendations/:userId",
+  async (req, res) => {
+
+    try {
+
+      const recommendations =
+  await recommendationService
+    .getRecommendations(
+      req.params.userId
+    );
+
+res.json(recommendations);
+
+    } catch (error) {
+
+      console.error(
+        "ERRO RECOMMENDATIONS:",
+        error
+      );
+
+      res.status(500).json({
+        message: error.message
+      });
+
+    }
+
+  }
+);
 
 /*
 |--------------------------------------------------------------------------

@@ -44,12 +44,63 @@ if (data.type === "PURCHASE") {
 
     // 🔥 1. cria evento
     const event = await prisma.userEvent.create({
-      data: {
-        userId: data.userId,
-        productId: data.productId || null,
-        type: data.type
-      }
+  data: {
+    userId: data.userId,
+    productId: data.productId || null,
+    type: data.type,
+    duration: data.duration || null,
+    metadata: data.metadata || null
+  }
+});
+
+/*
+|--------------------------------------------------------------------------
+| ATUALIZAR MÉTRICAS DO PRODUTO
+|--------------------------------------------------------------------------
+*/
+if (data.productId) {
+
+  const updateData = {};
+
+  if (data.type === "VIEW_END") {
+    updateData.views = {
+      increment: 1
+    };
+  }
+
+  if (data.type === "FAVORITE") {
+    updateData.favorites = {
+      increment: 1
+    };
+  }
+
+  if (data.type === "ADD_TO_CART") {
+    updateData.cartAdds = {
+      increment: 1
+    };
+  }
+
+  if (data.type === "PURCHASE") {
+    updateData.sales = {
+      increment: 1
+    };
+  }
+
+  if (Object.keys(updateData).length) {
+
+    await prisma.product.update({
+
+      where: {
+        id: data.productId
+      },
+
+      data: updateData
+
     });
+
+  }
+
+}
 
     // 🔥 2. busca regras ativas
     const rules = await prisma.rule.findMany({

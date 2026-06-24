@@ -37,7 +37,17 @@ const products = [
     image:
       "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?q=80&w=1200&auto=format&fit=crop",
     time: "03:55:12"
-  }
+  },
+
+  {
+  id: 5,
+  name: "Caixa de Som JBL",
+  price: "299",
+  oldPrice: "499",
+  image:
+    "https://images.unsplash.com/photo-1589003077984-894e133dabab?q=80&w=1200&auto=format&fit=crop",
+  time: "05:12:40"
+}
 ];
 
 export default function FlashSalesSection() {
@@ -86,13 +96,19 @@ export default function FlashSalesSection() {
       </div>
 
       {/* GRID */}
-      <div className="
-        flex
-overflow-x-auto
-gap-4
-px-4
-pb-2
-      ">
+      <div
+  className="
+    flex
+    overflow-x-auto
+    gap-4
+    px-4
+    pb-2
+
+    lg:grid
+    lg:grid-cols-5
+    lg:overflow-visible
+  "
+>
 
         {products.map((product) => (
 
@@ -100,7 +116,8 @@ pb-2
             key={product.id}
             className="
   relative
-  min-w-[180px]
+  min-w-[170px]
+lg:min-w-0
   bg-white
               rounded-[28px]
               overflow-hidden

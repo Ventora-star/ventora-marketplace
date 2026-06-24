@@ -1,205 +1,214 @@
 export default function ProgressCard() {
-
   return (
-
     <section className="px-4 mt-6">
 
-      <div className="
-        relative
-        overflow-hidden
-        rounded-[32px]
-        bg-white
-        border
-        border-zinc-200
-        p-6
-        shadow-xl
-      ">
+      <div
+        className="
+          bg-white
+          rounded-[32px]
+          overflow-hidden
+          border
+          border-zinc-100
+          shadow-xl
+        "
+      >
 
-        {/* GLOW */}
-        <div className="
-          absolute
-          -right-16
-          -top-16
-          w-48
-          h-48
-          rounded-full
-          bg-red-500/10
-          blur-3xl
-        " />
+        {/* CONTEÚDO */}
+        <div className="p-6">
 
-        {/* HEADER */}
-        <div className="relative z-10 flex items-start justify-between">
+          {/* HEADER */}
+          <div className="flex justify-between items-start">
 
-          <div>
+            <div>
+              <p className="
+                text-xs
+                uppercase
+                tracking-[3px]
+                font-bold
+                text-zinc-400
+              ">
+                Beta Season 1
+              </p>
 
-            <span className="text-zinc-500 text-sm">
-              TEMPORADA ATUAL
-            </span>
+              <h2 className="
+                text-4xl
+                font-black
+                text-zinc-900
+                mt-1
+              ">
+                PLATINA II
+              </h2>
+            </div>
 
-            <h2 className="
-              text-2xl
-              font-black
-              mt-1
-            ">
-
-              Beta Season 1
-
-            </h2>
+            {/* EMBLEMA */}
+            <div
+              className="
+                w-20
+                h-20
+                bg-white
+                rounded-2xl
+                shadow-lg
+                flex
+                items-center
+                justify-center
+              "
+            >
+              <img
+                src="/ranks/platina.png"
+                alt="Platina"
+                className="w-14"
+              />
+            </div>
 
           </div>
 
-          <div className="
-            px-4
-            py-2
-            rounded-2xl
-            bg-red-100
-            text-red-700
-            text-sm
-            font-bold
-          ">
+          {/* USUÁRIO */}
+          <div className="mt-6 flex items-center gap-4">
 
-            PLATINA II
+            <img
+              src="https://i.pravatar.cc/150"
+              alt="avatar"
+              className="
+                w-16
+                h-16
+                rounded-2xl
+                object-cover
+                border-2
+                border-zinc-100
+              "
+            />
+
+            <div className="flex-1">
+
+              <h3 className="
+                text-2xl
+                font-bold
+                text-zinc-900
+              ">
+                Nicolas
+              </h3>
+
+              <p className="
+                text-zinc-500
+                text-sm
+              ">
+                840 XP acumulados
+              </p>
+
+            </div>
+
+          </div>
+
+          {/* PROGRESSO */}
+          <div className="mt-5">
+
+            <div className="
+              flex
+              justify-end
+              mb-2
+            ">
+
+              <span className="
+                text-red-600
+                font-bold
+                text-sm
+              ">
+                78% para DIAMANTE
+              </span>
+
+            </div>
+
+            <div className="
+              h-4
+              bg-zinc-200
+              rounded-full
+              overflow-hidden
+            ">
+
+              <div
+                className="
+                  h-full
+                  rounded-full
+                  bg-gradient-to-r
+                  from-red-500
+                  via-red-600
+                  to-red-700
+                  shadow-md
+                "
+                style={{ width: "78%" }}
+              />
+
+            </div>
 
           </div>
 
         </div>
 
-        {/* USER */}
-        <div className="
-          relative
-          z-10
-          flex
-          items-center
-          gap-4
-          mt-8
-        ">
-
-          <img
-            src="https://i.pravatar.cc/150"
-            alt="user"
-            className="
-              w-16
-              h-16
-              rounded-2xl
-              object-cover
-              shadow-md
-            "
-          />
-
-          <div>
-
-            <h3 className="
-              text-xl
-              font-bold
-            ">
-              Nicolas
-            </h3>
-
-            <p className="text-zinc-500">
-              840 XP acumulados
-            </p>
-
-          </div>
-
-        </div>
-
-        {/* PROGRESS */}
-        <div className="relative z-10 mt-8">
-
-          <div className="
+        {/* RODAPÉ */}
+        <div
+          className="
+            bg-black
+            text-white
+            px-6
+            py-5
             flex
             items-center
             justify-between
-            text-sm
-            mb-2
-          ">
+          "
+        >
 
-            <span className="text-zinc-500">
-              Progresso para DIAMANTE
-            </span>
+          <div className="flex items-center gap-3">
 
-            <span className="font-bold">
-              78%
-            </span>
+            <div
+              className="
+                w-8
+                h-8
+                rounded-full
+                bg-white/10
+                flex
+                items-center
+                justify-center
+              "
+            >
+              🛡️
+            </div>
 
-          </div>
+            <div>
 
-          <div className="
-            h-4
-            rounded-full
-            bg-zinc-100
-            overflow-hidden
-          ">
+              <p className="
+                text-[11px]
+                uppercase
+                tracking-[2px]
+                text-zinc-400
+                font-bold
+              ">
+                Badge Equipada
+              </p>
 
-            <div className="
-              h-full
-              w-[78%]
-              rounded-full
-              bg-gradient-to-r
-              from-red-500
-              to-red-700
-            " />
+              <h4 className="
+                font-bold
+                text-lg
+              ">
+                Comprador Elite
+              </h4>
 
-          </div>
-
-        </div>
-
-        {/* BADGE */}
-        <div className="
-          relative
-          z-10
-          mt-8
-          flex
-          items-center
-          justify-between
-          rounded-3xl
-          bg-zinc-950
-          p-5
-          text-white
-        ">
-
-          <div>
-
-            <span className="text-zinc-400 text-sm">
-              BADGE EQUIPADA
-            </span>
-
-            <h4 className="
-              text-xl
-              font-bold
-              mt-1
-            ">
-
-              Beta Pioneiro
-
-            </h4>
+            </div>
 
           </div>
 
-          <div className="
-            w-14
-            h-14
-            rounded-2xl
-            bg-gradient-to-br
-            from-yellow-400
-            to-orange-500
-            flex
-            items-center
-            justify-center
-            text-2xl
-            shadow-lg
-          ">
-
-            🏆
-
-          </div>
+          <span
+            className="
+              text-zinc-500
+              font-semibold
+            "
+          >
+            Ventora Prime
+          </span>
 
         </div>
 
       </div>
 
     </section>
-
   );
-
 }
