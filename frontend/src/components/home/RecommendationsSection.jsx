@@ -242,22 +242,9 @@ loadRecommendations();
 
         {recommendations.map((product) => (
 
-          <div
+                    <div
             key={product.id}
-           className="
-relative
-bg-white
-rounded-[28px]
-
-overflow-visible
-
-border
-border-zinc-200
-shadow-lg
-hover:shadow-xl
-hover:-translate-y-1
-transition-all
-"
+            className="relative z-0 hover:z-30 bg-white rounded-[28px] overflow-visible border border-zinc-200 shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all"
           >
 
             {product.discount && (

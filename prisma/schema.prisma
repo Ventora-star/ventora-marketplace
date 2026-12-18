@@ -59,7 +59,8 @@ model VendorProfile {
 model Product {
   id              String        @id @default(uuid())
   name            String
-  description     String
+    description     String
+  image           String?
   price           Float
   stock           Int
   category        String

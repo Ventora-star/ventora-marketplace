@@ -11,7 +11,8 @@ const PRODUCTS = [
   {
     id: "prod-fone-001",
     name: "Fone de Ouvido Bluetooth Noise Cancelling",
-    description: "Fone Bluetooth com cancelamento de ruído, bateria de 30h.",
+        description: "Fone Bluetooth com cancelamento de ruído, bateria de 30h.",
+    image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?q=80&w=1200&auto=format&fit=crop",
     price: 439.92,
     stock: 20,
     category: "Áudio",
@@ -26,7 +27,8 @@ const PRODUCTS = [
   {
     id: "prod-mouse-001",
     name: "Mouse Gamer Pro",
-    description: "Mouse gamer 16000 DPI, 8 botões programáveis.",
+        description: "Mouse gamer 16000 DPI, 8 botões programáveis.",
+    image: "https://images.unsplash.com/photo-1527814050087-3793815479db?q=80&w=1200&auto=format&fit=crop",
     price: 129.0,
     stock: 50,
     category: "Gamer",
@@ -39,7 +41,8 @@ const PRODUCTS = [
   {
     id: "prod-notebook-001",
     name: "Notebook Gamer RTX",
-    description: "Notebook gamer com placa RTX, 16GB RAM, SSD 1TB.",
+        description: "Notebook gamer com placa RTX, 16GB RAM, SSD 1TB.",
+    image: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?q=80&w=1200&auto=format&fit=crop",
     price: 5499.0,
     stock: 10,
     category: "Informática",
@@ -53,7 +56,8 @@ const PRODUCTS = [
   {
     id: "prod-smartwatch-001",
     name: "Smartwatch Ultra",
-    description: "Smartwatch com GPS, monitor cardíaco e bateria de 10 dias.",
+        description: "Smartwatch com GPS, monitor cardíaco e bateria de 10 dias.",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1200&auto=format&fit=crop",
     price: 299.0,
     stock: 30,
     category: "Wearables",
