@@ -47,6 +47,7 @@ app.get("/", (req, res) => {
   res.send("🔥 Ventora API rodando");
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | USER
@@ -370,34 +371,46 @@ app.get(
 |--------------------------------------------------------------------------
 */
 app.get(
-  "/recommendations/:userId",
-  async (req, res) => {
+"/ventora-recommendations/:userId",
 
-    try {
+async (req, res) => {
 
-      const recommendations =
-  await recommendationService
-    .getRecommendations(
-      req.params.userId
-    );
+try {
 
-res.json(recommendations);
-
-    } catch (error) {
-
-      console.error(
-        "ERRO RECOMMENDATIONS:",
-        error
-      );
-
-      res.status(500).json({
-        message: error.message
-      });
-
-    }
-
-  }
+const recommendations =
+await recommendationService
+.getRecommendations(
+req.params.userId
 );
+
+res.json({
+
+title:
+"Escolhidos pela Ventora",
+
+subtitle:
+"Selecionados com base no seu comportamento e interesses",
+
+products:
+recommendations
+
+});
+
+} catch (error) {
+
+console.error(
+"ERRO VENTORA RECOMMENDATIONS:",
+error
+);
+
+res.status(500).json({
+message:
+error.message
+});
+
+}
+
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -455,6 +468,140 @@ app.post("/season/finish", async (req, res) => {
     });
 
   }
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| HOME INTELIGENTE V1
+|--------------------------------------------------------------------------
+*/
+app.get(
+"/home/:userId",
+
+async (req,res)=>{
+
+try{
+
+const recommendations =
+await recommendationService
+.getRecommendations(
+req.params.userId
+);
+
+const trendingRaw =
+await prisma.product.findMany({
+
+orderBy:[
+{sales:"desc"},
+{cartAdds:"desc"},
+{favorites:"desc"},
+{views:"desc"},
+{createdAt:"desc"}
+],
+
+take:10
+
+});
+
+const trending =
+trendingRaw.map(
+product=>({
+
+...product,
+
+badge:"hot",
+
+reason:
+"Produto em alta baseado na atividade da comunidade"
+
+})
+);
+
+const newProductsRaw =
+await prisma.product.findMany({
+
+orderBy:{
+createdAt:"desc"
+},
+
+take:10
+
+});
+
+const newProducts =
+newProductsRaw.map(
+product=>({
+
+...product,
+
+badge:"ventora",
+
+reason:
+"Escolhido pela Inteligência Ventora"
+
+})
+);
+
+const recommendedIds =
+new Set(
+recommendations.map(
+p=>p.id
+)
+);
+
+const filteredTrending =
+trending.filter(
+p=>
+!recommendedIds.has(
+p.id
+)
+);
+
+const trendingIds =
+new Set(
+filteredTrending.map(
+p=>p.id
+)
+);
+
+const filteredNew =
+newProducts.filter(
+p=>
+
+!recommendedIds.has(
+p.id
+)
+
+&&
+
+!trendingIds.has(
+p.id
+)
+
+);
+
+res.json({
+
+recommended:
+recommendations,
+
+trending:
+filteredTrending,
+
+newProducts:
+filteredNew
+
+});
+
+}catch(error){
+
+res.status(500).json({
+message:
+error.message
+});
+
+}
 
 });
 

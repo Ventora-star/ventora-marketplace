@@ -178,11 +178,17 @@ export default function HeroSection() {
 
           {/* DIREITA */}
           <div className="
-            absolute
-            right-[-5%]
-            top-1/2
-            -translate-y-1/2
-            w-1/2
+            relative
+right-auto
+top-auto
+translate-y-0
+w-[38%]
+shrink-0
+md:absolute
+md:right-[-5%]
+md:top-1/2
+md:-translate-y-1/2
+md:w-1/2
           ">
 
             <img

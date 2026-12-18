@@ -226,14 +226,37 @@ lg:min-w-0
               {/* PREÇO */}
               <div className="mt-3">
 
-                <div className="
-                  text-2xl
-                  font-black
-                ">
+                <div className="flex items-start mt-1">
 
-                  R$ {product.price}
+<span className="text-lg mr-1">
+R$
+</span>
 
-                </div>
+<span className="text-3xl font-black">
+
+{Math.floor(
+Number(product.price || 0)
+)}
+
+</span>
+
+<span
+className="
+text-sm
+font-bold
+translate-y-1
+"
+>
+
+{String(
+Number(product.price || 0)
+.toFixed(2)
+.split(".")[1]
+)}
+
+</span>
+
+</div>
 
                 <div className="
                   text-zinc-400

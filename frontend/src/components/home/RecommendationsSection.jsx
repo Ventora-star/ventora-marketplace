@@ -1,4 +1,6 @@
-const recommendations = [
+import { useEffect, useState } from "react";
+
+const MOCK_RECOMMENDATIONS = [
   {
     id: 1,
     name: "iPad Pro M2 11",
@@ -159,6 +161,56 @@ const recommendations = [
 ];
 
 export default function RecommendationsSection() {
+
+const [recommendations, setRecommendations] =
+useState([]);
+
+useEffect(() => {
+
+async function loadRecommendations() {
+
+try {
+
+const userId =
+"e4caf553-e6fd-49da-9ebe-2c0fe6455264";
+
+const response =
+await fetch(
+`http://localhost:3000/home/${userId}`
+);
+
+const data =
+await response.json();
+
+setRecommendations([
+
+  ...(data.recommended || []),
+
+  ...(data.trending || []),
+
+  ...(data.newProducts || [])
+
+]);
+
+} catch (error) {
+
+console.error(
+"Erro carregando recomendações",
+error
+);
+
+setRecommendations(
+MOCK_RECOMMENDATIONS
+);
+
+}
+
+}
+
+loadRecommendations();
+
+}, []);
+
   return (
     <section className="mt-12">
 
@@ -176,24 +228,36 @@ export default function RecommendationsSection() {
 
       </div>
 
-      <div className="px-4 grid grid-cols-5 gap-5">
+      <div
+  className="
+    px-4
+    grid
+    grid-cols-2
+    md:grid-cols-3
+    lg:grid-cols-4
+    xl:grid-cols-5
+    gap-5
+  "
+>
 
         {recommendations.map((product) => (
 
           <div
             key={product.id}
-            className="
-              relative
-              bg-white
-              rounded-[28px]
-              overflow-hidden
-              border
-              border-zinc-200
-              shadow-lg
-              hover:shadow-xl
-              hover:-translate-y-1
-              transition-all
-            "
+           className="
+relative
+bg-white
+rounded-[28px]
+
+overflow-visible
+
+border
+border-zinc-200
+shadow-lg
+hover:shadow-xl
+hover:-translate-y-1
+transition-all
+"
           >
 
             {product.discount && (
@@ -220,10 +284,21 @@ export default function RecommendationsSection() {
               </div>
             )}
 
-            <div className="h-44 overflow-hidden bg-zinc-100">
+            <div
+className="
+h-44
+overflow-hidden
+rounded-t-[28px]
+bg-zinc-100
+"
+>
               <img
-                src={product.image}
-                alt={product.name}
+                src={
+product.image ||
+"https://images.unsplash.com/photo-1527814050087-3793815479db?q=80&w=1200&auto=format&fit=crop"
+}
+                alt={product.name || "Produto"}
+
                 className="w-full h-full object-cover hover:scale-105 transition duration-500"
               />
             </div>
@@ -235,36 +310,115 @@ export default function RecommendationsSection() {
               </h3>
 
               <div
-  className="
-    mt-2
-    flex
-    items-center
-    gap-2
-    text-xs
-    text-zinc-500
-  "
+className="
+mt-2
+group
+relative
+flex
+items-center
+gap-2
+text-xs
+text-zinc-500
+"
 >
 
-  <button
-    className="
-      w-2
-      h-2
-      rounded-full
-      bg-zinc-100
-      hover:bg-zinc-200
-      transition
-      flex
-      items-center
-      justify-center
-      font-bold
-    "
-  >
-    i
-  </button>
+<button
+className="
+w-4
+h-4
+rounded-full
+bg-zinc-100
+hover:bg-zinc-200
+transition
+flex
+items-center
+justify-center
+font-bold
+text-[10px]
+"
+>
 
-  <span>
-    Recomendado para você
-  </span>
+i
+
+</button>
+
+<span>
+  {product.badge === "recommended" && "Para você"}
+  {product.badge === "hot" && "Em alta"}
+  {product.badge === "ventora" && "Escolha Ventora"}
+</span>
+
+<div
+className="
+absolute
+left-0
+top-7
+z-50
+
+w-[320px]
+
+opacity-0
+group-hover:opacity-100
+
+pointer-events-none
+
+transition-all
+duration-300
+
+translate-y-2
+group-hover:translate-y-0
+
+bg-zinc-900
+text-white
+
+rounded-2xl
+
+p-4
+
+shadow-2xl
+"
+>
+
+<div
+className="
+font-semibold
+mb-2
+"
+>
+
+✨ Inteligência Ventora
+
+</div>
+
+<p className="text-zinc-300 leading-5">
+
+{product.badge === "recommended" && (
+<>
+Selecionamos este item com base no seu comportamento, pesquisas, favoritos e interesses dentro da Ventora.
+</>
+)}
+
+{product.badge === "hot" && (
+<>
+Este produto está entre os mais populares da Ventora considerando visualizações, favoritos, carrinhos e compras recentes.
+</>
+)}
+
+{product.badge === "ventora" && (
+<>
+A Inteligência Ventora comparou este produto com alternativas semelhantes e concluiu que ele oferece excelente custo-benefício, qualidade e confiabilidade.
+</>
+)}
+
+<br /><br />
+
+<span className="text-white">
+Com carinho, Ventora ❤️
+</span>
+
+</p>
+
+</div>
 
 </div>
 
@@ -274,9 +428,37 @@ export default function RecommendationsSection() {
                 </div>
               )}
 
-              <div className="text-2xl font-black">
-                R$ {product.price}
-              </div>
+              <div className="flex items-start mt-1">
+
+<span className="text-lg mr-1">
+R$
+</span>
+
+<span className="text-3xl font-black">
+
+{Math.floor(
+Number(product.price || 0)
+)}
+
+</span>
+
+<span
+className="
+text-sm
+font-bold
+translate-y-1
+"
+>
+
+{String(
+Number(product.price || 0)
+.toFixed(2)
+.split(".")[1]
+)}
+
+</span>
+
+</div>
 
               {product.installments && (
                 <div className="text-green-600 text-sm font-medium mt-1">

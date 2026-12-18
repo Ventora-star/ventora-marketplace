@@ -62,11 +62,13 @@ if (data.productId) {
 
   const updateData = {};
 
-  if (data.type === "VIEW_END") {
-    updateData.views = {
-      increment: 1
-    };
-  }
+  if (data.type === "VIEW_START") {
+
+  updateData.views = {
+    increment: 1
+  };
+
+}
 
   if (data.type === "FAVORITE") {
     updateData.favorites = {

@@ -1,38 +1,49 @@
 import prisma from "../lib/prisma.js";
 
 const INTEREST_POINTS = {
-  FAVORITE: 30,
-  ADD_TO_CART: 40,
+
+  FAVORITE: 40,
+  ADD_TO_CART: 60,
+
   VIEW_DESCRIPTION: 15,
   VIEW_REVIEWS: 15,
-  VIEW_QUESTIONS: 15,
-  VIEW_IMAGES: 10
+  VIEW_QUESTIONS: 10,
+  VIEW_IMAGES: 10,
+
+  PURCHASE: 150,
+
+  VIEW_START: 2,
+  VIEW_END: 5
+
 };
 
 async function getUserInterests(userId) {
 
-  const events = await prisma.userEvent.findMany({
+  const events =
+    await prisma.userEvent.findMany({
 
-    where: {
-      userId,
-      productId: {
-        not: null
+      where: {
+        userId,
+        productId: {
+          not: null
+        }
+      },
+
+      select: {
+        productId: true,
+        type: true,
+        duration: true
       }
-    },
 
-    select: {
-      productId: true,
-      type: true,
-      duration: true
-    }
-
-  });
+    });
 
   const scores = {};
 
   for (const event of events) {
 
-    if (!event.productId) continue;
+    if (!event.productId) {
+      continue;
+    }
 
     if (!scores[event.productId]) {
       scores[event.productId] = 0;
@@ -43,12 +54,28 @@ async function getUserInterests(userId) {
         INTEREST_POINTS[event.type];
     }
 
-    // bônus por tempo de visualização
     if (
-      event.type === "VIEW_END" &&
-      event.duration >= 90
+      event.type === "VIEW_END"
     ) {
-      scores[event.productId] += 50;
+
+      if (
+        event.duration >= 30
+      ) {
+        scores[event.productId] += 15;
+      }
+
+      if (
+        event.duration >= 90
+      ) {
+        scores[event.productId] += 50;
+      }
+
+      if (
+        event.duration >= 180
+      ) {
+        scores[event.productId] += 100;
+      }
+
     }
 
   }
@@ -57,98 +84,230 @@ async function getUserInterests(userId) {
 
 }
 
-export default {
-  getUserInterests,
-  getRecommendations
-};
+async function getRecommendations(
+  userId
+) {
 
-async function getRecommendations(userId) {
+  const scores =
+    await getUserInterests(
+      userId
+    );
 
-  const scores = await getUserInterests(userId);
+  const topProducts =
+    Object.entries(scores)
+      .sort(
+        (a, b) =>
+          b[1] - a[1]
+      )
+      .slice(0, 5);
 
-  const topProducts = Object.entries(scores)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
-
-  if (topProducts.length === 0) {
+  if (
+    topProducts.length === 0
+  ) {
     return [];
   }
 
-  const productIds = topProducts.map(
-    ([productId]) => productId
-  );
+  const productIds =
+    topProducts.map(
+      ([id]) => id
+    );
 
-  const products = await prisma.product.findMany({
+  const products =
+    await prisma.product.findMany({
 
-    where: {
-      id: {
-        in: productIds
+      where: {
+        id: {
+          in: productIds
+        }
       }
-    }
 
-  });
+    });
 
   const tags = [
 
-  ...new Set(
+    ...new Set(
 
-    products.flatMap(
-      product => product.tags || []
+      products.flatMap(
+        product =>
+          product.tags || []
+      )
+
     )
 
-  )
+  ];
 
-];
+  const recommendations =
+await prisma.product.findMany({
 
-const recommendations =
-  await prisma.product.findMany({
+where: {
 
-    where: {
+OR: [
 
-      tags: {
-        hasSome: tags
-      },
+{
+tags: {
+hasSome: tags
+}
+},
 
-      id: {
-        notIn: productIds
-      }
+{
+category:
+products[0]?.category
+}
 
-    }
+],
 
-  });
-
-
-const scoredProducts =
-  recommendations.map(product => {
-
-    let score = 0;
-
-    for (const tag of product.tags || []) {
-
-      if (tags.includes(tag)) {
-        score += 10;
-      }
-
-    }
-
-    score += product.views * 0.05;
-    score += product.favorites * 0.5;
-    score += product.cartAdds * 1;
-    score += product.sales * 2;
-
-    return {
-      ...product,
-      recommendationScore: score
-    };
-
-  });
-
-  return scoredProducts
-  .sort(
-    (a, b) =>
-      b.recommendationScore -
-      a.recommendationScore
-  )
-  .slice(0, 15);
+id: {
+notIn:
+productIds
+}
 
 }
+
+});
+
+  const scoredProducts =
+    recommendations.map(
+      product => {
+
+        let score = 0;
+
+        for (
+          const tag of (
+            product.tags || []
+          )
+        ) {
+
+          if (
+            tags.includes(tag)
+          ) {
+            score += 10;
+          }
+
+        }
+
+        score +=
+product.views *
+0.2;
+
+score +=
+product.favorites *
+2;
+
+score +=
+product.cartAdds *
+4;
+
+score +=
+product.sales *
+8;
+
+// bônus categoria
+if (
+product.category ===
+products[0]?.category
+) {
+
+score += 20;
+
+}
+
+        let badge = "recommended";
+
+// 🔥 EM ALTA
+const trendingScore =
+(product.views * 0.1)
++
+(product.favorites * 3)
++
+(product.cartAdds * 5)
++
+(product.sales * 10);
+
+// ✨ ESCOLHA VENTORA
+const ventoraScore =
+(product.sales * 8)
++
+(product.favorites * 6)
++
+(product.views * 0.05)
++
+(product.stock * 0.02);
+
+// prioridade:
+// escolha ventora > em alta > pra você
+
+if (ventoraScore >= 120) {
+
+badge = "ventora";
+
+}
+
+else if (trendingScore >= 50) {
+
+badge = "hot";
+
+}
+
+return {
+
+...product,
+
+recommendationScore: score,
+
+badge,
+
+reason:
+badge === "ventora"
+? "Comparado pela Inteligência Ventora como excelente custo-benefício"
+
+: badge === "hot"
+? "Produto em alta baseado em interesse da comunidade"
+
+: "Selecionado para você com base no seu comportamento"
+
+};
+
+      }
+
+    );
+
+    const uniqueProducts =
+Array.from(
+
+new Map(
+
+scoredProducts.map(
+product => [
+
+product.name
+.trim()
+.toLowerCase(),
+
+product
+
+]
+
+)
+
+).values()
+
+);
+
+  return uniqueProducts
+.sort(
+(a,b)=>
+
+b.recommendationScore -
+a.recommendationScore
+)
+
+.slice(0,15);
+
+}
+
+export default {
+
+  getUserInterests,
+  getRecommendations
+
+};
