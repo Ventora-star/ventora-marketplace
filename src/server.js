@@ -586,6 +586,10 @@ p.id
 
 );
 
+const { hero } =
+await recommendationService
+.getHeroProduct();
+
 res.json({
 
 recommended:
@@ -595,7 +599,9 @@ trending:
 filteredTrending,
 
 newProducts:
-filteredNew
+filteredNew,
+
+hero
 
 });
 

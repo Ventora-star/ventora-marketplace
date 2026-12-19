@@ -1,4 +1,24 @@
+import { useEffect, useState } from "react";
+
 export default function HeroSection() {
+  const [hero, setHero] = useState(null);
+
+    useEffect(() => {
+    async function loadHero() {
+      try {
+        const userId = "e4caf553-e6fd-49da-9ebe-2c0fe6455264";
+        const response = await fetch(`http://localhost:3000/home/${userId}`);
+        const data = await response.json();
+        setHero(data.hero || null);
+      } catch (error) {
+        console.error("Erro carregando hero", error);
+      }
+    }
+
+    loadHero();
+  }, []);
+
+  if (!hero) return null;
 
   return (
 
@@ -80,33 +100,35 @@ export default function HeroSection() {
               text-white
             ">
 
-              MAIS VENDIDO HOJE
+              DESTAQUE DA VENTORA!
 
             </div>
 
-            {/* DESCONTO */}
-            <div className="mt-3">
+                        {/* DESCONTO */}
+            {hero.flashSale && (
+              <div className="mt-3">
 
-              <h1
-                className="
-                  text-4xl
-                  leading-none
-                  font-black
-                "
-                style={{
-                  color: "#39FF14",
-                  textShadow: `
-                    0 0 10px rgba(57,255,20,0.55),
-                    0 0 20px rgba(57,255,20,0.25)
-                  `
-                }}
-              >
+                <h1
+                  className="
+                    text-4xl
+                    leading-none
+                    font-black
+                  "
+                  style={{
+                    color: "#39FF14",
+                    textShadow: `
+                      0 0 10px rgba(57,255,20,0.55),
+                      0 0 20px rgba(57,255,20,0.25)
+                    `
+                  }}
+                >
 
-                20% OFF
+                  {hero.flashSale.discount}% OFF
 
-              </h1>
+                </h1>
 
-            </div>
+              </div>
+            )}
 
             {/* TITULO */}
             <p className="
@@ -117,8 +139,7 @@ export default function HeroSection() {
               leading-snug
             ">
 
-              Fone de Ouvido Bluetooth
-              Noise Cancelling
+                            {hero.name}
 
             </p>
 
@@ -130,15 +151,17 @@ export default function HeroSection() {
               mt-3
             ">
 
-              <span className="
-                text-white/50
-                line-through
-                text-sm
-              ">
+                           {hero.flashSale && (
+                <span className="
+                  text-white/50
+                  line-through
+                  text-sm
+                ">
 
-                R$ 549,90
+                  R$ {Number(hero.flashSale.originalPrice).toFixed(2).replace(".", ",")}
 
-              </span>
+                </span>
+              )}
 
               <span className="
                 text-2xl
@@ -146,33 +169,35 @@ export default function HeroSection() {
                 text-white
               ">
 
-                R$ 439,92
+                R$ {Number(hero.price).toFixed(2).replace(".", ",")}
 
               </span>
 
             </div>
 
-            {/* TEMPO */}
-            <div className="
-              mt-4
-              inline-flex
-              items-center
-              gap-2
-              px-3
-              py-2
-              rounded-2xl
-              bg-black/20
-              border
-              border-white/10
-              text-white
-              text-xs
-              font-semibold
-              backdrop-blur-md
-            ">
+                        {/* TEMPO */}
+            {hero.flashSale && (
+              <div className="
+                mt-4
+                inline-flex
+                items-center
+                gap-2
+                px-3
+                py-2
+                rounded-2xl
+                bg-black/20
+                border
+                border-white/10
+                text-white
+                text-xs
+                font-semibold
+                backdrop-blur-md
+              ">
 
-              ⏳ Termina em 02:14:59
+                ⏳ Termina em {new Date(hero.flashSale.endAt).toLocaleDateString("pt-BR")}
 
-            </div>
+              </div>
+            )}
 
           </div>
 
@@ -191,9 +216,9 @@ md:-translate-y-1/2
 md:w-1/2
           ">
 
-            <img
-              src="https://images.unsplash.com/photo-1583394838336-acd977736f90?q=80&w=1200&auto=format&fit=crop"
-              alt="Headset"
+                        <img
+              src={hero.image}
+              alt={hero.name}
               className="
                 w-full
                 drop-shadow-[0_25px_40px_rgba(0,0,0,0.45)]

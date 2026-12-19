@@ -17,6 +17,9 @@ const INTEREST_POINTS = {
 
 };
 
+const HERO_TTL_MS = 72 * 60 * 60 * 1000;
+const HERO_CACHE = { product: null, flashSale: null, selectedAt: null };
+
 async function getUserInterests(userId) {
 
   const events =
@@ -53,6 +56,7 @@ async function getUserInterests(userId) {
       scores[event.productId] +=
         INTEREST_POINTS[event.type];
     }
+    
 
     if (
       event.type === "VIEW_END"
@@ -305,9 +309,51 @@ a.recommendationScore
 
 }
 
+async function getHeroProduct() {
+  const now = new Date();
+
+  if (HERO_CACHE.product && HERO_CACHE.selectedAt && now - HERO_CACHE.selectedAt < HERO_TTL_MS) {
+    return { hero: HERO_CACHE.product, flashSale: HERO_CACHE.flashSale };
+  }
+
+  const products = await prisma.product.findMany({
+    where: { OR: [{ sales: { gt: 0 } }, { views: { gte: 10 } }] },
+  });
+
+  if (products.length === 0) return { hero: null, flashSale: null };
+
+  const flashSales = await prisma.flashSale.findMany({
+    where: {
+      productId: { in: products.map((p) => p.id) },
+      approved: true,
+      startAt: { lte: now },
+      endAt: { gte: now },
+    },
+  });
+
+  const flashByProduct = new Map(flashSales.map((f) => [f.productId, f]));
+
+  const scored = products.map((product) => {
+    const flashSale = flashByProduct.get(product.id) || null;
+    const discount = flashSale ? flashSale.discount : 0;
+    const heroScore = product.sales * 10 + product.favorites * 6 + product.cartAdds * 5 + product.views * 0.1 + discount * 2;
+    return { ...product, heroScore, flashSale };
+  });
+
+  scored.sort((a, b) => b.heroScore - a.heroScore);
+
+  const top = scored[0];
+  HERO_CACHE.product = top;
+  HERO_CACHE.flashSale = top.flashSale;
+  HERO_CACHE.selectedAt = now;
+
+  return { hero: top, flashSale: top.flashSale };
+}
+
 export default {
 
   getUserInterests,
-  getRecommendations
+  getRecommendations,
+  getHeroProduct
 
 };
