@@ -22,8 +22,8 @@ export function getResetRank(finalPoints) {
     "MESTRE_1","MESTRE_2","MESTRE_SUPREMO"
   ];
 
-  if (abovePrata.includes(finalRank)) {
-    return "PRATA_1";
+    if (abovePrata.includes(finalRank)) {
+    return "OURO_1";
   }
 
   return "BRONZE_1";
@@ -31,11 +31,11 @@ export function getResetRank(finalPoints) {
 
 /*
 |--------------------------------------------------------------------------
-| BOOST DE RETORNO (35%)
+| BOOST DE RETORNO (30%)
 |--------------------------------------------------------------------------
 */
 export function applySeasonBoost(points) {
-  return Math.floor(points * 1.35);
+  return Math.floor(points * 1.30);
 }
 
 /*
@@ -57,8 +57,8 @@ export function getUnusedRewardsBoost(unusedRewardsCount) {
 export function applyTotalBoost(points, hasSeasonBoost, unusedRewardsCount) {
   let finalPoints = points;
 
-  if (hasSeasonBoost) {
-    finalPoints = Math.floor(finalPoints * 1.35);
+    if (hasSeasonBoost) {
+    finalPoints = Math.floor(finalPoints * 1.30);
   }
 
   if (unusedRewardsCount > 0) {

@@ -57,15 +57,29 @@ export function checkRankUp(oldPoints, newPoints) {
   const oldRank = getRankByPoints(oldPoints);
   const newRank = getRankByPoints(newPoints);
 
-  if (oldRank !== newRank) {
+  const oldIndex = RANKS.findIndex((r) => r.name === oldRank);
+  const newIndex = RANKS.findIndex((r) => r.name === newRank);
+
+  if (newIndex > oldIndex) {
     return {
       rankUp: true,
+      rankDown: false,
+      from: oldRank,
+      to: newRank
+    };
+  }
+
+  if (newIndex < oldIndex) {
+    return {
+      rankUp: false,
+      rankDown: true,
       from: oldRank,
       to: newRank
     };
   }
 
   return {
-    rankUp: false
+    rankUp: false,
+    rankDown: false
   };
 }
