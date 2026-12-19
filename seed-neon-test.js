@@ -91,8 +91,21 @@ async function main() {
       update: { ...data, vendorProfileId: VENDOR_ID },
       create: { id, ...data, vendorProfileId: VENDOR_ID },
     });
-    console.log("Produto:", p.name);
+       console.log("Produto:", p.name);
   }
+
+  // Rules da Cartilha — só as que o motor de eventos consegue aplicar hoje
+  await prisma.rule.upsert({
+    where: { id: "rule-purchase-001" },
+    update: { points: 15, active: true },
+    create: { id: "rule-purchase-001", name: "Compra concluída", type: "PURCHASE", action: "ADD_POINTS", points: 15, active: true },
+  });
+  await prisma.rule.upsert({
+    where: { id: "rule-review-001" },
+    update: { points: 10, active: true },
+    create: { id: "rule-review-001", name: "Avaliação de produto", type: "REVIEW", action: "ADD_POINTS", points: 10, active: true },
+  });
+  console.log("Rules: PURCHASE +15, REVIEW +10");
 
   // Eventos para alimentar a Inteligência Ventora (sem passar pelo
   // event.service, para não disparar gamificação/cooldown de compra).

@@ -1,10 +1,10 @@
-import { createReview } from "../services/review.service.js";
+import reviewService from "../services/review.service.js";
 
 export async function createReviewController(req, res) {
   try {
     const { productId, userId, rating, comment } = req.body;
 
-    const review = await createReview({
+        const review = await reviewService.createReview({
       productId,
       userId,
       rating,
