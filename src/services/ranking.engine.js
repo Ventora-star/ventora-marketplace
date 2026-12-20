@@ -6,29 +6,29 @@
 
 export const RANKS = [
   { name: "BRONZE_1", min: 0 },
-  { name: "BRONZE_2", min: 101 },
-  { name: "BRONZE_3", min: 201 },
+  { name: "BRONZE_2", min: 201 },
+  { name: "BRONZE_3", min: 401 },
 
-  { name: "PRATA_1", min: 301 },
-  { name: "PRATA_2", min: 421 },
-  { name: "PRATA_3", min: 541 },
+  { name: "PRATA_1", min: 601 },
+  { name: "PRATA_2", min: 821 },
+  { name: "PRATA_3", min: 1041 },
 
-  { name: "OURO_1", min: 651 },
-  { name: "OURO_2", min: 761 },
-  { name: "OURO_3", min: 871 },
+  { name: "OURO_1", min: 1251 },
+  { name: "OURO_2", min: 1461 },
+  { name: "OURO_3", min: 1671 },
 
-  { name: "PLATINA_1", min: 981 },
-  { name: "PLATINA_2", min: 1091 },
-  { name: "PLATINA_3", min: 1201 },
+  { name: "PLATINA_1", min: 1881 },
+  { name: "PLATINA_2", min: 2091 },
+  { name: "PLATINA_3", min: 2201 },
 
-  { name: "DIAMANTE_1", min: 1301 },
-  { name: "DIAMANTE_2", min: 1451 },
-  { name: "DIAMANTE_3", min: 1561 },
+  { name: "DIAMANTE_1", min: 2601 },
+  { name: "DIAMANTE_2", min: 2951 },
+  { name: "DIAMANTE_3", min: 3261 },
 
-  { name: "MESTRE_1", min: 1671 },
-  { name: "MESTRE_2", min: 1801 },
+  { name: "MESTRE_1", min: 3671 },
+  { name: "MESTRE_2", min: 4501 },
 
-  { name: "MESTRE_SUPREMO", min: 2500 }
+  { name: "VENTORA_SUPREMO", min: 5500 }
 ];
 
 /*

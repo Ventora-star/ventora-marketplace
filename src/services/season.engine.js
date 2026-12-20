@@ -19,7 +19,7 @@ export function getResetRank(finalPoints) {
     "OURO_1","OURO_2","OURO_3",
     "PLATINA_1","PLATINA_2","PLATINA_3",
     "DIAMANTE_1","DIAMANTE_2","DIAMANTE_3",
-    "MESTRE_1","MESTRE_2","MESTRE_SUPREMO"
+    "MESTRE_1","MESTRE_2","VENTORA_SUPREMO"
   ];
 
     if (abovePrata.includes(finalRank)) {

@@ -202,28 +202,28 @@ export async function createRankBadge({
   | MESTRE
   |--------------------------------------------------------------------------
   */
-  MESTRE_1: {
+    MESTRE_1: {
     code: "MESTRE_1",
-    name: "Mestre I",
+    name: "Mestre Ventora I",
     description: "Entrou para os Mestres.",
     rarity: "MITICO"
   },
 
-  MESTRE_2: {
+    MESTRE_2: {
     code: "MESTRE_2",
-    name: "Mestre II",
+    name: "Mestre Ventora II",
     description: "Subiu para Mestre II.",
     rarity: "MITICO"
   },
 
-  /*
+    /*
   |--------------------------------------------------------------------------
-  | MESTRE SUPREMO
+  | VENTORA SUPREMO
   |--------------------------------------------------------------------------
   */
-  MESTRE_SUPREMO: {
-    code: "MESTRE_SUPREMO",
-    name: "Mestre Supremo",
+  VENTORA_SUPREMO: {
+    code: "VENTORA_SUPREMO",
+    name: "Ventora Supremo",
     description: "Top elite da Ventora.",
     rarity: "EXOTICO"
   }
