@@ -94,6 +94,29 @@ async function main() {
        console.log("Produto:", p.name);
   }
 
+    // Flash Sale real do fone — 20% OFF, preço original R$ 549,90, válido 18/12–25/12
+  // approved: true porque o getHeroProduct só conta FlashSale aprovado e dentro da vigência
+  await prisma.flashSale.upsert({
+    where: { id: "flash-fone-001" },
+    update: {
+      discount: 20,
+      originalPrice: 549.9,
+      startAt: new Date("2026-12-18T00:00:00-03:00"),
+      endAt: new Date("2026-12-25T23:59:59-03:00"),
+      approved: true,
+    },
+    create: {
+      id: "flash-fone-001",
+      productId: "prod-fone-001",
+      discount: 20,
+      originalPrice: 549.9,
+      startAt: new Date("2026-12-18T00:00:00-03:00"),
+      endAt: new Date("2026-12-25T23:59:59-03:00"),
+      approved: true,
+    },
+  });
+  console.log("Flash Sale: fone 20% OFF (R$ 549,90 → R$ 439,92) até 25/12");
+
   // Rules da Cartilha — só as que o motor de eventos consegue aplicar hoje
   await prisma.rule.upsert({
     where: { id: "rule-purchase-001" },
