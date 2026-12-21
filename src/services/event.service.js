@@ -7,6 +7,7 @@ import {
   createBadge,
   createRankBadge
 } from "./badge.service.js";
+import { grantBenefit } from "./benefit-wallet.service.js";
 
 const eventService = {
 
