@@ -224,7 +224,7 @@ if (result.rankUp) {
 
 }
 
-    // 🔥 7. salvar recompensas
+       // 🔥 7. salvar recompensas
     if (result.rankUp && result.rewards.length > 0) {
 
       for (const reward of result.rewards) {
@@ -235,6 +235,13 @@ if (result.rankUp) {
             points: 0,
             reason: `REWARD_${reward}`
           }
+        });
+
+        await grantBenefit({
+          userId: data.userId,
+          code: reward,
+          role: "CUSTOMER",
+          source: "RANK_UP"
         });
 
       }
