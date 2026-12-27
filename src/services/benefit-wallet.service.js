@@ -53,6 +53,8 @@ export function getBenefitExpiry(code) {
 */
 export async function grantBenefit({ userId, code, role, source }) {
   const isTrophy = code === "trofeu";
+  const isBrinde = code === "brinde_ventora";
+  const needsShipment = isTrophy || isBrinde;
 
   const benefit = await prisma.benefitWallet.create({
     data: {
@@ -64,7 +66,7 @@ export async function grantBenefit({ userId, code, role, source }) {
       source,
       season: CURRENT_SEASON,
       expiresAt: getBenefitExpiry(code),
-      status: isTrophy ? "AWAITING_SHIPMENT" : "ACTIVE"
+      status: needsShipment ? "AWAITING_SHIPMENT" : "ACTIVE"
     }
   });
 
@@ -72,6 +74,13 @@ export async function grantBenefit({ userId, code, role, source }) {
     const user = await prisma.user.findUnique({ where: { id: userId } });
     console.log(
       `🏆 TROFÉU: ${user?.name || userId} (${user?.email || "sem e-mail"}) chegou a Ventora Supremo — enviar troféu físico.`
+    );
+  }
+
+  if (isBrinde) {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    console.log(
+      `🎁 BRINDE: ${user?.name || userId} (${user?.email || "sem e-mail"}) chegou a Mestre Ventora 1 — enviar brinde físico.`
     );
   }
 
