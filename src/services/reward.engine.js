@@ -60,10 +60,10 @@ export const REWARDS = {
     vendor: ["taxa_3_8", "brinde_ventora"]
   },
 
-  VENTORA_SUPREMO: {
+ VENTORA_SUPREMO: {
     customer: ["trofeu", "frete_gratis_1_compra", "cupom_5_ventora_supremo"],
-    vendor: ["taxa_3_5", "4_flash_sale", "1_venda_mes"]
-  }
+    vendor: ["trofeu", "taxa_3_5", "4_flash_sale", "1_venda_mes"]
+}
 };
 /*
 |--------------------------------------------------------------------------
