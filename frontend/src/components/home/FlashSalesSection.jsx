@@ -81,7 +81,7 @@ export default function FlashSalesSection() {
 
       </div>
 
-      {/* GRID */}
+            {/* LINHA ROLÁVEL */}
       <div
   className="
     flex
@@ -91,8 +91,9 @@ export default function FlashSalesSection() {
     pb-2
 
     lg:grid
-    lg:grid-cols-5
-    lg:overflow-visible
+    lg:grid-flow-col
+    lg:grid-rows-2
+    lg:overflow-x-auto
   "
 >
 
@@ -100,10 +101,9 @@ export default function FlashSalesSection() {
 
           <div
             key={product.id}
-            className="
+                        className="
   relative
   min-w-[170px]
-lg:min-w-0
   bg-white
               rounded-[28px]
               overflow-hidden
