@@ -310,8 +310,10 @@ if (result.rankUp) {
     return await this.getProductsByEventType(userId, "ADD_TO_CART");
   },
 
-  async getFavoriteItems(userId) {
+    async getFavoriteItems(userId) {
     return await this.getProductsByEventType(userId, "FAVORITE");
   }
 
 };
+
+export default eventService;
