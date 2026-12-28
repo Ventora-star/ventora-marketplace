@@ -30,3 +30,28 @@ export async function createFlashSale(data) {
     }
   });
 }
+export async function getActiveFlashSales() {
+  const now = new Date();
+
+  const flashSales = await prisma.flashSale.findMany({
+    where: {
+      approved: true,
+      startAt: { lte: now },
+      endAt: { gte: now },
+    },
+    include: { product: true },
+    orderBy: { endAt: "asc" },
+  });
+
+  return flashSales.map((f) => ({
+    id: f.id,
+    productId: f.productId,
+    name: f.product.name,
+    image: f.product.image,
+    discount: f.discount,
+    originalPrice: f.originalPrice,
+    finalPrice: f.originalPrice * (1 - f.discount / 100),
+    startAt: f.startAt,
+    endAt: f.endAt,
+  }));
+}

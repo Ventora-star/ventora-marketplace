@@ -1,4 +1,4 @@
-import { createFlashSale } from "../services/flashSale.service.js";
+import { createFlashSale, getActiveFlashSales } from "../services/flashSale.service.js";
 
 export async function createFlashSaleHandler(req, res) {
   try {
@@ -7,6 +7,17 @@ export async function createFlashSaleHandler(req, res) {
     return res.status(201).json(flashSale);
   } catch (error) {
     return res.status(400).json({
+      error: error.message
+    });
+  }
+}
+export async function getActiveFlashSalesHandler(req, res) {
+  try {
+    const flashSales = await getActiveFlashSales();
+
+    return res.json(flashSales);
+  } catch (error) {
+    return res.status(500).json({
       error: error.message
     });
   }
