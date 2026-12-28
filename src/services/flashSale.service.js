@@ -15,13 +15,8 @@ export async function createFlashSale(data) {
   // 💰 Calcula preço original
   const originalPrice = product.price;
 
-  // 🤖 Simulação de análise inteligente
-  let approved = false;
-
-  if (discount > 5 && discount <= 70) {
-    approved = true;
-  }
-
+    // ⏳ Sem aprovação automática: o cupom autoriza o envio, não a aprovação.
+  // Na fase de testes a aprovação é manual (approved fica false até aprovar).
   return prisma.flashSale.create({
     data: {
       productId,
@@ -29,9 +24,9 @@ export async function createFlashSale(data) {
       originalPrice,
       startAt: new Date(startAt),
       endAt: new Date(endAt),
-      approved,
-      analyzed: true,
-      score: approved ? 0.9 : 0.2
+      approved: false,
+      analyzed: false,
+      score: null
     }
   });
 }
