@@ -99,3 +99,18 @@ export async function getActiveFlashSales() {
     endAt: f.endAt,
   }));
 }
+
+export async function getFlashSaleCoupons(userId) {
+  const now = new Date();
+
+  return await prisma.benefitWallet.findMany({
+    where: {
+      userId,
+      code: { in: FLASH_SALE_COUPON_CODES },
+      status: "ACTIVE",
+      season: CURRENT_SEASON,
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
+    orderBy: { expiresAt: "asc" },
+  });
+}
