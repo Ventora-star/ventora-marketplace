@@ -34,6 +34,9 @@ from "./routes/product.routes.js";
 import reviewRoutes
 from "./routes/review.routes.js";
 
+import flashSaleRoutes
+from "./routes/flashSale.routes.js";
+
 const app = express();
 
 app.use(cors());
@@ -42,6 +45,8 @@ app.use(express.json());
 app.use(productRoutes);
 
 app.use(reviewRoutes);
+
+app.use(flashSaleRoutes);
 
 /*
 |--------------------------------------------------------------------------

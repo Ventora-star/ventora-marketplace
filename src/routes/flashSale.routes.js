@@ -3,6 +3,6 @@ import { createFlashSaleHandler } from "../controllers/flashSale.controller.js";
 
 const router = Router();
 
-router.post("/", createFlashSaleHandler);
+router.post("/flash-sales", createFlashSaleHandler);
 
 export default router;
