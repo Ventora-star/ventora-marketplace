@@ -165,6 +165,24 @@ export default function RecommendationsSection() {
 const [recommendations, setRecommendations] =
 useState([]);
 
+// Limite de linhas: 4 no desktop, 3 no mobile (sem rolagem)
+// Grade: 2 colunas no mobile, 3 no md, 4 no lg, 5 no xl
+function getRowLimit() {
+  const width = window.innerWidth;
+  if (width >= 1280) return 20;
+  if (width >= 1024) return 16;
+  if (width >= 768) return 9;
+  return 6;
+}
+
+const [rowLimit, setRowLimit] = useState(getRowLimit());
+
+useEffect(() => {
+  const onResize = () => setRowLimit(getRowLimit());
+  window.addEventListener("resize", onResize);
+  return () => window.removeEventListener("resize", onResize);
+}, []);
+
 useEffect(() => {
 
 async function loadRecommendations() {
@@ -221,8 +239,8 @@ loadRecommendations();
             INTELIGÊNCIA VENTORA
           </span>
 
-          <h2 className="text-3xl font-black mt-1">
-            Recomendações Ventora
+                    <h2 className="text-3xl font-black mt-1">
+            Escolhas Ventora
           </h2>
         </div>
 
@@ -240,7 +258,7 @@ loadRecommendations();
   "
 >
 
-        {recommendations.map((product) => (
+               {recommendations.slice(0, rowLimit).map((product) => (
 
                     <div
             key={product.id}
