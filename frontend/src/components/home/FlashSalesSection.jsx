@@ -1,56 +1,42 @@
-const products = [
-  {
-    id: 1,
-    name: "Headset Gamer Pro X",
-    price: "179",
-    oldPrice: "299",
-    image:
-      "https://images.unsplash.com/photo-1583394838336-acd977736f90?q=80&w=1200&auto=format&fit=crop",
-    time: "02:14:59"
-  },
+import { useEffect, useState } from "react";
 
-  {
-    id: 2,
-    name: "Smartwatch Ultra",
-    price: "249",
-    oldPrice: "399",
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1200&auto=format&fit=crop",
-    time: "01:04:21"
-  },
-
-  {
-    id: 3,
-    name: "Mouse Gamer RGB",
-    price: "89",
-    oldPrice: "159",
-    image:
-      "https://images.unsplash.com/photo-1527814050087-3793815479db?q=80&w=1200&auto=format&fit=crop",
-    time: "00:44:02"
-  },
-
-  {
-    id: 4,
-    name: "Teclado Mecânico",
-    price: "199",
-    oldPrice: "349",
-    image:
-      "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?q=80&w=1200&auto=format&fit=crop",
-    time: "03:55:12"
-  },
-
-  {
-  id: 5,
-  name: "Caixa de Som JBL",
-  price: "299",
-  oldPrice: "499",
-  image:
-    "https://images.unsplash.com/photo-1589003077984-894e133dabab?q=80&w=1200&auto=format&fit=crop",
-  time: "05:12:40"
+function countdown(endAt, now) {
+  const diff = new Date(endAt) - now;
+  if (diff <= 0) return "00:00:00";
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
 }
-];
 
 export default function FlashSalesSection() {
+
+  const [products, setProducts] = useState([]);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    async function loadFlashSales() {
+      try {
+        const response = await fetch(
+          "http://localhost:3000/flash-sales/active"
+        );
+        const data = await response.json();
+        setProducts(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Erro carregando ofertas relâmpago", error);
+        setProducts([]);
+      }
+    }
+
+    loadFlashSales();
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (products.length === 0) return null;
 
   return (
 
@@ -143,7 +129,7 @@ lg:min-w-0
               shadow-lg
             ">
 
-              -40%
+                            -{product.discount}%
 
             </div>
 
@@ -207,7 +193,7 @@ lg:min-w-0
                 text-zinc-700
               ">
 
-                ⏳ {product.time}
+                                ⏳ {countdown(product.endAt, now)}
 
               </div>
 
@@ -235,7 +221,7 @@ R$
 <span className="text-3xl font-black">
 
 {Math.floor(
-Number(product.price || 0)
+Number(product.finalPrice || 0)
 )}
 
 </span>
@@ -249,7 +235,7 @@ translate-y-1
 >
 
 {String(
-Number(product.price || 0)
+Number(product.finalPrice || 0)
 .toFixed(2)
 .split(".")[1]
 )}
@@ -264,8 +250,7 @@ Number(product.price || 0)
                   text-sm
                 ">
 
-                  R$ {product.oldPrice}
-
+                                    R$ {product.originalPrice}
                 </div>
 
               </div>
