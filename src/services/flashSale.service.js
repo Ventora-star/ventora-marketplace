@@ -1,7 +1,7 @@
 import prisma from "../lib/prisma.js";
 
 export async function createFlashSale(data) {
-  const { productId, discount, startAt, endAt } = data;
+  const { productId, discount } = data;
 
   // 🔎 Busca produto
   const product = await prisma.product.findUnique({
@@ -12,21 +12,26 @@ export async function createFlashSale(data) {
     throw new Error("Produto não encontrado");
   }
 
-  // 💰 Calcula preço original
+    // 💰 Calcula preço original
   const originalPrice = product.price;
 
-    // ⏳ Sem aprovação automática: o cupom autoriza o envio, não a aprovação.
-  // Na fase de testes a aprovação é manual (approved fica false até aprovar).
+  // ✅ Aprovação automática com regras reais (definidas pelo Nicolas em 28/12):
+  // - desconto de pelo menos 20% sobre o preço cadastrado do produto
+  // - produto já cadastrado (verificado acima)
+  // - 4 horas fixas por card, contando a partir da entrada
+  const now = new Date();
+  const approved = discount >= 20;
+
   return prisma.flashSale.create({
     data: {
       productId,
       discount,
       originalPrice,
-      startAt: new Date(startAt),
-      endAt: new Date(endAt),
-      approved: false,
-      analyzed: false,
-      score: null
+      startAt: now,
+      endAt: new Date(now.getTime() + 4 * 60 * 60 * 1000),
+      approved,
+      analyzed: true,
+      score: approved ? 0.9 : 0.2
     }
   });
 }
