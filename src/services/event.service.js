@@ -260,7 +260,7 @@ if (result.rankUp) {
   | PEGAR HISTÓRICO DE PONTOS
   |--------------------------------------------------------------------------
   */
-  async getUserLedger(userId) {
+    async getUserLedger(userId) {
 
     return await prisma.ledger.findMany({
       where: {
@@ -272,8 +272,46 @@ if (result.rankUp) {
       }
     });
 
+  },
+
+  /*
+  |--------------------------------------------------------------------------
+  | ITENS DO CARRINHO / FAVORITOS — produtos distintos por tipo de evento,
+  | do mais recente para o mais antigo.
+  |--------------------------------------------------------------------------
+  */
+  async getProductsByEventType(userId, type) {
+
+    const events = await prisma.userEvent.findMany({
+      where: {
+        userId,
+        type,
+        productId: { not: null }
+      },
+      orderBy: { createdAt: "desc" },
+      select: { productId: true }
+    });
+
+    const productIds = [...new Set(events.map((e) => e.productId))];
+
+    if (productIds.length === 0) return [];
+
+    const products = await prisma.product.findMany({
+      where: { id: { in: productIds } }
+    });
+
+    const byId = new Map(products.map((p) => [p.id, p]));
+
+    return productIds.map((id) => byId.get(id)).filter(Boolean);
+
+  },
+
+  async getCartItems(userId) {
+    return await this.getProductsByEventType(userId, "ADD_TO_CART");
+  },
+
+  async getFavoriteItems(userId) {
+    return await this.getProductsByEventType(userId, "FAVORITE");
   }
 
 };
-
-export default eventService;

@@ -424,6 +424,58 @@ error.message
 
 /*
 |--------------------------------------------------------------------------
+| ITENS DO CARRINHO
+|--------------------------------------------------------------------------
+*/
+app.get("/cart/:userId", async (req, res) => {
+
+  try {
+
+    const items =
+      await eventService.getCartItems(req.params.userId);
+
+    res.json(items);
+
+  } catch (error) {
+
+    console.error("ERRO GET CART:", error);
+
+    res.status(500).json({
+      message: error.message
+    });
+
+  }
+
+});
+
+/*
+|--------------------------------------------------------------------------
+| FAVORITOS
+|--------------------------------------------------------------------------
+*/
+app.get("/favorites/:userId", async (req, res) => {
+
+  try {
+
+    const items =
+      await eventService.getFavoriteItems(req.params.userId);
+
+    res.json(items);
+
+  } catch (error) {
+
+    console.error("ERRO GET FAVORITES:", error);
+
+    res.status(500).json({
+      message: error.message
+    });
+
+  }
+
+});
+
+/*
+|--------------------------------------------------------------------------
 | LEADERBOARD GLOBAL
 |--------------------------------------------------------------------------
 */
