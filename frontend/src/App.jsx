@@ -9,10 +9,12 @@ import CartSection from "./components/home/CartSection";
 import FavoritesSection from "./components/home/FavoritesSection";
 import BackToTop from "./components/home/BackToTop";
 import ProfileScreen from "./components/profile/ProfileScreen";
+import SearchScreen from "./components/search/SearchScreen";
 
 export default function App() {
 
   const [showProfile, setShowProfile] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
 
   return (
 
@@ -96,7 +98,10 @@ export default function App() {
       />
 
       {/* Navbar */}
-      <Navbar onProfileClick={() => setShowProfile(true)} />
+      <Navbar
+        onProfileClick={() => setShowProfile(true)}
+        onSearchClick={() => setShowSearch(true)}
+      />
 
       {/* Conteúdo */}
       <div
@@ -126,11 +131,18 @@ export default function App() {
       </div>
 
        {showProfile && (
-        <ProfileScreen
-          userId="e4caf553-e6fd-49da-9ebe-2c0fe6455264"
-          onBack={() => setShowProfile(false)}
-        />
-      )}
+         <ProfileScreen
+           userId="e4caf553-e6fd-49da-9ebe-2c0fe6455264"
+           onBack={() => setShowProfile(false)}
+         />
+       )}
+
+       {showSearch && (
+         <SearchScreen
+           userId="e4caf553-e6fd-49da-9ebe-2c0fe6455264"
+           onBack={() => setShowSearch(false)}
+         />
+       )}
 
       <BackToTop />
 

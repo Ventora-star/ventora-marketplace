@@ -7,7 +7,7 @@ import {
   ShoppingCart
 } from "lucide-react";
 
-export default function Navbar({ onProfileClick }) {
+export default function Navbar({ onProfileClick, onSearchClick }) {
   return (
     <header
       className="
@@ -52,6 +52,8 @@ export default function Navbar({ onProfileClick }) {
 
             <input
               type="text"
+              readOnly
+              onClick={onSearchClick}
               placeholder="Buscar na Ventora"
               className="
                 w-full

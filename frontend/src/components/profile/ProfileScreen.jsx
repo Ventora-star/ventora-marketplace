@@ -26,7 +26,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-// Tela de Perfil — codada a partir da imagem, o codigo original se perdeu pelo tempo.
+// Tela de Perfil — codada a partir da imagem, o codigo original se perdeu.
 // Sem barra de navegação inferior (erro no desenho, desconsiderada).
 // O grupo "Negócio" só aparece para vendedores (isVendor).
 // Os itens do menu são botões por enquanto: cada tela vem uma por vez, depois.
