@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Navbar from "./components/layout/Navbar";
 import HeroSection from "./components/home/HeroSection";
 import SeasonLeaderCard from "./components/home/SeasonLeaderCard";
@@ -7,8 +8,11 @@ import RecommendationsSection from "./components/home/RecommendationsSection";
 import CartSection from "./components/home/CartSection";
 import FavoritesSection from "./components/home/FavoritesSection";
 import BackToTop from "./components/home/BackToTop";
+import ProfileScreen from "./components/profile/ProfileScreen";
 
 export default function App() {
+
+  const [showProfile, setShowProfile] = useState(false);
 
   return (
 
@@ -92,7 +96,7 @@ export default function App() {
       />
 
       {/* Navbar */}
-      <Navbar />
+      <Navbar onProfileClick={() => setShowProfile(true)} />
 
       {/* Conteúdo */}
       <div
@@ -120,6 +124,13 @@ export default function App() {
 <FavoritesSection />
 
       </div>
+
+       {showProfile && (
+        <ProfileScreen
+          userId="e4caf553-e6fd-49da-9ebe-2c0fe6455264"
+          onBack={() => setShowProfile(false)}
+        />
+      )}
 
       <BackToTop />
 

@@ -7,7 +7,7 @@ import {
   ShoppingCart
 } from "lucide-react";
 
-export default function Navbar() {
+export default function Navbar({ onProfileClick }) {
   return (
     <header
       className="
@@ -27,6 +27,7 @@ export default function Navbar() {
 
           {/* PERFIL */}
           <button
+            onClick={onProfileClick}
             className="
               w-12
               h-12
