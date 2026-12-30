@@ -287,6 +287,9 @@ export default function SearchScreen({
 
     exitHistoryModes();
 
+    // Mostra o termo no campo, para o "x" dele voltar às sugestões.
+    setTerm(clean);
+
     // Guarda no histórico: o mais recente primeiro, sem repetir.
     setHistory((current) => {
       const next = [
@@ -438,12 +441,21 @@ export default function SearchScreen({
         {searched ? (
           /* RESULTADOS DA BUSCA */
           <section className="mt-2">
-            <p className="px-4 text-sm text-zinc-500">
-              Resultados para{" "}
-              <span className="font-bold text-zinc-900">
-                &ldquo;{submittedTerm}&rdquo;
-              </span>
-            </p>
+            <div className="px-4 flex items-center gap-3">
+              <button
+                onClick={backToSuggestions}
+                className="flex shrink-0 items-center gap-1 rounded-full bg-zinc-100 px-3 py-1.5 text-xs font-bold text-zinc-600 hover:bg-zinc-200 transition"
+              >
+                <ArrowLeft size={14} />
+                Voltar à pesquisa
+              </button>
+              <p className="min-w-0 truncate text-sm text-zinc-500">
+                Resultados para{" "}
+                <span className="font-bold text-zinc-900">
+                  &ldquo;{submittedTerm}&rdquo;
+                </span>
+              </p>
+            </div>
 
             {results.length > 0 ? (
               <div className="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
