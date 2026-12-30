@@ -8,13 +8,32 @@ import RecommendationsSection from "./components/home/RecommendationsSection";
 import CartSection from "./components/home/CartSection";
 import FavoritesSection from "./components/home/FavoritesSection";
 import BackToTop from "./components/home/BackToTop";
+import BottomNavBar from "./components/layout/BottomNavBar";
 import ProfileScreen from "./components/profile/ProfileScreen";
 import SearchScreen from "./components/search/SearchScreen";
 
 export default function App() {
 
   const [showProfile, setShowProfile] = useState(false);
+  const [activeTab, setActiveTab] = useState("home");
   const [showSearch, setShowSearch] = useState(false);
+
+  function handleBottomNav(key) {
+    setActiveTab(key);
+
+    if (key === "home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    if (key === "cart") {
+      document
+        .getElementById("carrinho")
+        ?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Lojas, Ranking e Configurações: as telas chegam uma por vez,
+    // depois — o botão já deixa o estado ativo pronto para ligar.
+  }
 
   return (
 
@@ -144,7 +163,9 @@ export default function App() {
          />
        )}
 
-      <BackToTop />
+       <BackToTop />
+
+      <BottomNavBar active={activeTab} onNavigate={handleBottomNav} />
 
     </div>
 

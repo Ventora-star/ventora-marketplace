@@ -63,7 +63,7 @@ loadCart();
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-12">
+    <section id="carrinho" className="mt-12">
 
       <div className="px-4 flex items-center justify-between mb-6">
 

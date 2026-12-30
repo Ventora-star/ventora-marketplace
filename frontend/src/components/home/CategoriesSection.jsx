@@ -94,29 +94,28 @@ export default function CategoriesSection() {
           >
             <div
               className="
-                w-24
-                h-24
-                rounded-3xl
+                               w-16 h-16
+                md:w-20 md:h-20
+                lg:w-24 lg:h-24
+                rounded-2xl
+                md:rounded-3xl
                 bg-gradient-to-br
-                from-white
-                to-red-50
-                border
-                border-red-100
+                from-red-500
+                to-red-700
                 shadow-md
+                shadow-red-200
                 flex
                 items-center
                 justify-center
                 transition-all
                 duration-200
                 hover:shadow-lg
-                hover:border-red-200
                 hover:-translate-y-1
               "
             >
-              <category.icon
-                size={42}
-                strokeWidth={2.2}
-                className="text-red-600"
+                             <category.icon
+                strokeWidth={2}
+                className="w-7 h-7 md:w-8 md:h-8 lg:w-10 lg:h-10 text-white"
               />
             </div>
 

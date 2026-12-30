@@ -15,7 +15,7 @@ export default function BackToTop() {
   return (
     <button
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-zinc-900 text-white text-xl shadow-xl hover:bg-zinc-700 transition"
+     className="fixed bottom-24 lg:bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-zinc-900 text-white text-xl shadow-xl hover:bg-zinc-700 transition"
       aria-label="Voltar para cima"
     >
       ↑
