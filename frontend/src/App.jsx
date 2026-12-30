@@ -4,6 +4,9 @@ import SeasonLeaderCard from "./components/home/SeasonLeaderCard";
 import CategoriesSection from "./components/home/CategoriesSection";
 import FlashSalesSection from "./components/home/FlashSalesSection";
 import RecommendationsSection from "./components/home/RecommendationsSection";
+import CartSection from "./components/home/CartSection";
+import FavoritesSection from "./components/home/FavoritesSection";
+import BackToTop from "./components/home/BackToTop";
 
 export default function App() {
 
@@ -112,7 +115,13 @@ export default function App() {
 
 <RecommendationsSection />
 
+<CartSection />
+
+<FavoritesSection />
+
       </div>
+
+      <BackToTop />
 
     </div>
 
